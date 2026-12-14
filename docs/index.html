@@ -1,23 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="fa">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AMIRHOSSEIN EMO - ESP32 Installer</title>
-  <script type="module" src="https://unpkg.com/esp-web-tools@10.1.3/dist/web/install-button.js?module"></script>
-  <style>
-    body{font-family:Arial,sans-serif;max-width:680px;margin:48px auto;padding:0 18px;background:#10141c;color:#f4f6fb}
-    main{background:#1b2330;border-radius:16px;padding:26px}
-    h1{font-size:26px} p{line-height:1.6;color:#d2d8e2}
-    esp-web-install-button{display:block;margin-top:24px}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMIRHOSSEIN EMO</title>
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<style>
+body {font-family:Arial; background:#10141c; color:white; padding:30px}
+main {max-width:650px; margin:auto; background:#1b2330; padding:25px; border-radius:15px}
+esp-web-install-button {display:block; margin-top:25px}
+button {padding:15px 25px; font-size:18px; cursor:pointer}
+</style>
 </head>
 <body>
-  <main>
-    <h1>AMIRHOSSEIN EMO</h1>
-    <p>Installer test for the classic ESP32 board. Connect the board by USB, then press Install.</p>
-    <p><strong>Important:</strong> This is only a connection-test firmware, not the complete EMO robot software. Use Chrome or Edge on a computer with USB access.</p>
-    <esp-web-install-button manifest="./manifest.json"></esp-web-install-button>
-  </main>
+<main>
+<h1>AMIRHOSSEIN EMO</h1>
+<p>ESP32 installer</p>
+<esp-web-install-button manifest="./manifest.json">
+<button slot="activate">Install</button>
+<span slot="unsupported">مرورگر شما از نصب پشتیبانی نمی‌کند.</span>
+<span slot="not-allowed">دسترسی امن به پورت USB فعال نیست.</span>
+</esp-web-install-button>
+</main>
 </body>
 </html>
