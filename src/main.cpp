@@ -3,127 +3,151 @@
 
 TFT_eSPI tft = TFT_eSPI();
 
-#define BLUE 0x05FF
+#define NEON  0x07FF
+#define BLUE  0x001F
+#define WHITE 0xFFFF
+#define BLACK 0x0000
 #define SILVER 0xC618
 
-// لوگوی اختصاصی
+// ---------------- LOGO ----------------
 void drawLogo() {
-  tft.fillScreen(TFT_BLACK);
+  tft.fillScreen(BLACK);
 
-  // چرخ دنده
-  tft.drawCircle(120, 75, 43, SILVER);
-  tft.drawCircle(120, 75, 36, BLUE);
-
-  for (int a = 0; a < 8; a++) {
-    float angle = a * 0.785398;
-    int x1 = 120 + cos(angle) * 42;
-    int y1 = 75 + sin(angle) * 42;
-    int x2 = 120 + cos(angle) * 50;
-    int y2 = 75 + sin(angle) * 50;
-    tft.drawLine(x1, y1, x2, y2, SILVER);
-  }
-
-  // حروف AH
-  tft.setTextColor(TFT_WHITE, TFT_BLACK);
-  tft.setTextSize(4);
-  tft.setCursor(66, 60);
-  tft.print("AH");
+  // قاب حرفه‌ای
+  tft.drawRoundRect(5, 5, 230, 230, 16, NEON);
+  tft.drawRoundRect(10, 10, 220, 220, 13, BLUE);
 
   // مدارهای الکترونیکی
-  tft.drawLine(10, 40, 35, 40, BLUE);
-  tft.drawLine(35, 40, 50, 25, BLUE);
-  tft.fillCircle(10, 40, 3, TFT_CYAN);
+  tft.drawLine(18, 42, 48, 42, NEON);
+  tft.drawLine(48, 42, 65, 25, NEON);
+  tft.fillCircle(18, 42, 3, WHITE);
+  tft.fillCircle(65, 25, 3, NEON);
 
-  tft.drawLine(190, 25, 205, 40, BLUE);
-  tft.drawLine(205, 40, 230, 40, BLUE);
-  tft.fillCircle(230, 40, 3, TFT_CYAN);
+  tft.drawLine(175, 25, 192, 42, NEON);
+  tft.drawLine(192, 42, 222, 42, NEON);
+  tft.fillCircle(222, 42, 3, WHITE);
+
+  // نماد چرخ‌دنده
+  tft.drawCircle(120, 78, 43, SILVER);
+  tft.drawCircle(120, 78, 35, NEON);
+
+  // نشان AH
+  tft.setTextDatum(MC_DATUM);
+  tft.setTextColor(WHITE, BLACK);
+  tft.setTextFont(4);
+  tft.drawString("AH", 120, 78);
 
   // تراشه
-  tft.drawRect(108, 125, 24, 24, BLUE);
-  tft.drawRect(113, 130, 14, 14, SILVER);
+  tft.drawRoundRect(105, 132, 30, 30, 4, NEON);
+  tft.drawRect(112, 139, 16, 16, SILVER);
 
-  // نام انگلیسی
-  tft.setTextColor(TFT_WHITE, TFT_BLACK);
-  tft.setTextSize(2);
-  tft.setCursor(25, 165);
-  tft.print("AMIRHOSSEIN");
+  for (int i = 0; i < 4; i++) {
+    int x = 109 + i * 7;
+    tft.drawLine(x, 127, x, 132, NEON);
+    tft.drawLine(x, 162, x, 167, NEON);
+  }
 
-  tft.setTextColor(BLUE, TFT_BLACK);
-  tft.setTextSize(1);
-  tft.setCursor(65, 190);
-  tft.print("ELECTRONICS");
+  // نام کامل
+  tft.setTextFont(2);
+  tft.setTextColor(WHITE, BLACK);
+  tft.drawString("AMIRHOSSEIN", 120, 185);
 
-  tft.drawLine(25, 205, 215, 205, BLUE);
+  tft.setTextFont(1);
+  tft.setTextColor(NEON, BLACK);
+  tft.drawString("ELECTRONICS ENGINEER", 120, 204);
 }
 
-// صفحه سلام
+// ---------------- WELCOME ----------------
 void drawWelcome() {
-  tft.fillScreen(TFT_BLACK);
+  tft.fillScreen(BLACK);
 
-  tft.drawRoundRect(5, 5, 230, 230, 15, BLUE);
+  tft.drawRoundRect(5, 5, 230, 230, 18, NEON);
 
-  tft.setTextColor(TFT_WHITE, TFT_BLACK);
-  tft.setTextSize(2);
-  tft.setCursor(80, 65);
-  tft.print("HELLO");
+  tft.setTextDatum(MC_DATUM);
 
-  tft.setTextColor(TFT_CYAN, TFT_BLACK);
-  tft.setTextSize(2);
-  tft.setCursor(25, 105);
-  tft.print("AMIRHOSSEIN");
+  tft.setTextColor(WHITE, BLACK);
+  tft.setTextFont(4);
+  tft.drawString("HELLO", 120, 75);
 
-  tft.setTextColor(TFT_WHITE, TFT_BLACK);
-  tft.setTextSize(1);
-  tft.setCursor(65, 150);
-  tft.print("NICE TO SEE YOU");
+  tft.setTextColor(NEON, BLACK);
+  tft.setTextFont(2);
+  tft.drawString("AMIRHOSSEIN", 120, 115);
+
+  tft.setTextFont(1);
+  tft.setTextColor(SILVER, BLACK);
+  tft.drawString("YOUR ROBOT IS READY", 120, 155);
+
+  tft.drawLine(35, 185, 205, 185, BLUE);
 }
 
-// دو چشم کاملاً خالی
-void drawEyes(bool blink = false) {
-  tft.fillScreen(TFT_BLACK);
+// ---------------- ROBOT FACE ----------------
+void drawFace(bool blink, int look) {
+  tft.fillScreen(BLACK);
+
+  // قاب چهره
+  tft.drawRoundRect(5, 5, 230, 230, 18, BLUE);
+
+  int leftX = 75;
+  int rightX = 165;
+  int eyeY = 105;
 
   if (blink) {
-    tft.drawLine(48, 105, 102, 105, BLUE);
-    tft.drawLine(138, 105, 192, 105, BLUE);
+    // چشم بسته
+    tft.drawLine(leftX - 28, eyeY, leftX + 28, eyeY, NEON);
+    tft.drawLine(rightX - 28, eyeY, rightX + 28, eyeY, NEON);
   } else {
-    // فقط حلقه، بدون مردمک
-    tft.drawCircle(75, 105, 29, BLUE);
-    tft.drawCircle(75, 105, 26, TFT_CYAN);
+    // چشم‌های کاملاً خالی
+    tft.drawCircle(leftX, eyeY, 31, BLUE);
+    tft.drawCircle(leftX, eyeY, 28, NEON);
+    tft.drawCircle(leftX, eyeY, 25, NEON);
 
-    tft.drawCircle(165, 105, 29, BLUE);
-    tft.drawCircle(165, 105, 26, TFT_CYAN);
+    tft.drawCircle(rightX, eyeY, 31, BLUE);
+    tft.drawCircle(rightX, eyeY, 28, NEON);
+    tft.drawCircle(rightX, eyeY, 25, NEON);
   }
 
   // لبخند
-  tft.drawLine(105, 160, 120, 168, BLUE);
-  tft.drawLine(120, 168, 135, 160, BLUE);
+  tft.drawLine(105, 160, 120, 168, NEON);
+  tft.drawLine(120, 168, 135, 160, NEON);
 
-  tft.setTextColor(TFT_WHITE, TFT_BLACK);
-  tft.setTextSize(2);
-  tft.setCursor(25, 205);
-  tft.print("AMIRHOSSEIN");
+  // نام ربات
+  tft.setTextDatum(MC_DATUM);
+  tft.setTextFont(2);
+  tft.setTextColor(WHITE, BLACK);
+  tft.drawString("AMIRHOSSEIN", 120, 205);
 }
 
+// ---------------- START ----------------
 void setup() {
+  Serial.begin(115200);
+
   tft.init();
   tft.setRotation(0);
+  tft.fillScreen(BLACK);
 
   drawLogo();
-  delay(3000);
+  delay(3500);
 
   drawWelcome();
-  delay(2500);
+  delay(3000);
 
-  drawEyes();
+  drawFace(false, 0);
 }
 
+// ---------------- ANIMATION ----------------
 void loop() {
-  drawEyes();
-  delay(1800);
+  drawFace(false, 0);
+  delay(1400);
 
-  drawEyes(true);
+  drawFace(false, 5);
+  delay(400);
+
+  drawFace(false, -5);
+  delay(400);
+
+  drawFace(true, 0);
   delay(180);
 
-  drawEyes();
-  delay(1800);
+  drawFace(false, 0);
+  delay(1400);
 }
