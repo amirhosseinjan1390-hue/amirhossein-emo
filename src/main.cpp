@@ -3,117 +3,113 @@
 
 TFT_eSPI tft = TFT_eSPI();
 
-int eyeX1 = 75;
-int eyeX2 = 165;
-int eyeY = 105;
+#define BLUE 0x05FF
+#define SILVER 0xC618
 
-uint16_t blue = TFT_CYAN;
-uint16_t darkBlue = TFT_BLUE;
-
-// لوگوی اختصاصی AMIRHOSSEIN
+// لوگوی اختصاصی
 void drawLogo() {
   tft.fillScreen(TFT_BLACK);
 
-  // قاب دایره‌ای لوگو
-  tft.drawCircle(120, 105, 83, blue);
-  tft.drawCircle(120, 105, 78, TFT_WHITE);
+  // چرخ دنده
+  tft.drawCircle(120, 75, 43, SILVER);
+  tft.drawCircle(120, 75, 36, BLUE);
 
-  // مسیرهای مدار الکترونیکی
-  tft.drawLine(20, 70, 45, 70, blue);
-  tft.drawLine(45, 70, 58, 55, blue);
-  tft.fillCircle(20, 70, 3, TFT_WHITE);
-
-  tft.drawLine(180, 55, 195, 70, blue);
-  tft.drawLine(195, 70, 220, 70, blue);
-  tft.fillCircle(220, 70, 3, TFT_WHITE);
+  for (int a = 0; a < 8; a++) {
+    float angle = a * 0.785398;
+    int x1 = 120 + cos(angle) * 42;
+    int y1 = 75 + sin(angle) * 42;
+    int x2 = 120 + cos(angle) * 50;
+    int y2 = 75 + sin(angle) * 50;
+    tft.drawLine(x1, y1, x2, y2, SILVER);
+  }
 
   // حروف AH
   tft.setTextColor(TFT_WHITE, TFT_BLACK);
-  tft.setTextSize(5);
-  tft.setCursor(65, 78);
+  tft.setTextSize(4);
+  tft.setCursor(66, 60);
   tft.print("AH");
 
-  // نماد تراشه
-  tft.drawRect(101, 145, 38, 25, blue);
-  tft.drawRect(107, 151, 26, 13, TFT_WHITE);
+  // مدارهای الکترونیکی
+  tft.drawLine(10, 40, 35, 40, BLUE);
+  tft.drawLine(35, 40, 50, 25, BLUE);
+  tft.fillCircle(10, 40, 3, TFT_CYAN);
 
-  // نام
+  tft.drawLine(190, 25, 205, 40, BLUE);
+  tft.drawLine(205, 40, 230, 40, BLUE);
+  tft.fillCircle(230, 40, 3, TFT_CYAN);
+
+  // تراشه
+  tft.drawRect(108, 125, 24, 24, BLUE);
+  tft.drawRect(113, 130, 14, 14, SILVER);
+
+  // نام انگلیسی
+  tft.setTextColor(TFT_WHITE, TFT_BLACK);
   tft.setTextSize(2);
-  tft.setTextColor(blue, TFT_BLACK);
-  tft.setCursor(25, 185);
+  tft.setCursor(25, 165);
   tft.print("AMIRHOSSEIN");
 
+  tft.setTextColor(BLUE, TFT_BLACK);
   tft.setTextSize(1);
-  tft.setTextColor(TFT_WHITE, TFT_BLACK);
-  tft.setCursor(67, 210);
+  tft.setCursor(65, 190);
   tft.print("ELECTRONICS");
+
+  tft.drawLine(25, 205, 215, 205, BLUE);
 }
 
-// صفحه خوشامدگویی
+// صفحه سلام
 void drawWelcome() {
   tft.fillScreen(TFT_BLACK);
 
-  tft.drawRoundRect(5, 5, 230, 230, 15, blue);
+  tft.drawRoundRect(5, 5, 230, 230, 15, BLUE);
 
   tft.setTextColor(TFT_WHITE, TFT_BLACK);
   tft.setTextSize(2);
-  tft.setCursor(48, 75);
+  tft.setCursor(80, 65);
   tft.print("HELLO");
 
-  tft.setTextColor(blue, TFT_BLACK);
-  tft.setCursor(25, 110);
+  tft.setTextColor(TFT_CYAN, TFT_BLACK);
+  tft.setTextSize(2);
+  tft.setCursor(25, 105);
   tft.print("AMIRHOSSEIN");
 
   tft.setTextColor(TFT_WHITE, TFT_BLACK);
   tft.setTextSize(1);
-  tft.setCursor(55, 155);
-  tft.print("YOUR ROBOT IS READY");
+  tft.setCursor(65, 150);
+  tft.print("NICE TO SEE YOU");
 }
 
-// چشم‌های ربات
-void drawEyes(bool blink = false, int look = 0) {
+// دو چشم کاملاً خالی
+void drawEyes(bool blink = false) {
   tft.fillScreen(TFT_BLACK);
 
-  // قاب چشم‌ها
-  tft.drawRoundRect(eyeX1 - 29, eyeY - 35, 58, 70, 15, blue);
-  tft.drawRoundRect(eyeX2 - 29, eyeY - 35, 58, 70, 15, blue);
-
   if (blink) {
-    tft.drawLine(eyeX1 - 20, eyeY, eyeX1 + 20, eyeY, TFT_CYAN);
-    tft.drawLine(eyeX2 - 20, eyeY, eyeX2 + 20, eyeY, TFT_CYAN);
+    tft.drawLine(48, 105, 102, 105, BLUE);
+    tft.drawLine(138, 105, 192, 105, BLUE);
   } else {
-    // سفیدی چشم
-    tft.fillCircle(eyeX1, eyeY, 22, TFT_WHITE);
-    tft.fillCircle(eyeX2, eyeY, 22, TFT_WHITE);
+    // فقط حلقه، بدون مردمک
+    tft.drawCircle(75, 105, 29, BLUE);
+    tft.drawCircle(75, 105, 26, TFT_CYAN);
 
-    // مردمک متحرک
-    tft.fillCircle(eyeX1 + look, eyeY, 12, darkBlue);
-    tft.fillCircle(eyeX2 + look, eyeY, 12, darkBlue);
-
-    // نور چشم
-    tft.fillCircle(eyeX1 + look - 4, eyeY - 5, 4, TFT_WHITE);
-    tft.fillCircle(eyeX2 + look - 4, eyeY - 5, 4, TFT_WHITE);
+    tft.drawCircle(165, 105, 29, BLUE);
+    tft.drawCircle(165, 105, 26, TFT_CYAN);
   }
 
-  // لبخند کوچک
-  tft.drawLine(105, 155, 120, 162, blue);
-  tft.drawLine(120, 162, 135, 155, blue);
+  // لبخند
+  tft.drawLine(105, 160, 120, 168, BLUE);
+  tft.drawLine(120, 168, 135, 160, BLUE);
 
   tft.setTextColor(TFT_WHITE, TFT_BLACK);
   tft.setTextSize(2);
-  tft.setCursor(35, 195);
+  tft.setCursor(25, 205);
   tft.print("AMIRHOSSEIN");
 }
 
 void setup() {
-  Serial.begin(115200);
-
   tft.init();
   tft.setRotation(0);
-  tft.fillScreen(TFT_BLACK);
 
   drawLogo();
-  delay(2500);
+  delay(3000);
 
   drawWelcome();
   delay(2500);
@@ -122,18 +118,12 @@ void setup() {
 }
 
 void loop() {
-  drawEyes(false, 0);
-  delay(1200);
-
-  drawEyes(false, 7);
-  delay(500);
-
-  drawEyes(false, -7);
-  delay(500);
+  drawEyes();
+  delay(1800);
 
   drawEyes(true);
   delay(180);
 
-  drawEyes(false, 0);
-  delay(1200);
+  drawEyes();
+  delay(1800);
 }
