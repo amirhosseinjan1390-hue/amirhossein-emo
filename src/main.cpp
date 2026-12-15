@@ -1,63 +1,54 @@
 #include <Arduino.h>
 #include <TFT_eSPI.h>
-#include <math.h>
 
 TFT_eSPI tft = TFT_eSPI();
 
-const uint16_t EYE_COLOR = 0x06FB;
+const int eyeY = 100;
+const int leftX = 78;
+const int rightX = 162;
+const int eyeR = 27;
 
-void drawFace(int gazeX, int gazeY, int eyeHeight) {
-  tft.fillScreen(TFT_BLACK);
+void drawOpenEyes() {
+  tft.fillCircle(leftX, eyeY, eyeR, TFT_CYAN);
+  tft.fillCircle(rightX, eyeY, eyeR, TFT_CYAN);
+}
 
-  // قاب چهره
-  tft.drawRoundRect(6, 6, 228, 228, 18, TFT_CYAN);
+void drawBlink(int h) {
+  // فقط محدوده چشم‌ها پاک می‌شود
+  tft.fillRect(48, 70, 60, 60, TFT_BLACK);
+  tft.fillRect(132, 70, 60, 60, TFT_BLACK);
 
-  // دو چشم متحرک و توپر
-  tft.fillEllipse(78 + gazeX, 92 + gazeY,
-                  24, eyeHeight, EYE_COLOR);
-
-  tft.fillEllipse(162 + gazeX, 92 + gazeY,
-                  24, eyeHeight, EYE_COLOR);
-
-  // نام اختصاصی
-  tft.setTextColor(TFT_WHITE, TFT_BLACK);
-  tft.setTextSize(2);
-  tft.setCursor(54, 183);
-  tft.print("AMIRHOSSEIN");
-
-  // عنوان ربات
-  tft.setTextColor(TFT_CYAN, TFT_BLACK);
-  tft.setTextSize(1);
-  tft.setCursor(94, 210);
-  tft.print("EMO ROBOT");
+  if (h > 0) {
+    tft.fillRoundRect(51, eyeY - h / 2, 54, h, 12, TFT_CYAN);
+    tft.fillRoundRect(135, eyeY - h / 2, 54, h, 12, TFT_CYAN);
+  }
 }
 
 void setup() {
-  Serial.begin(115200);
   tft.init();
   tft.setRotation(0);
   tft.fillScreen(TFT_BLACK);
+
+  tft.drawRoundRect(6, 6, 228, 228, 18, TFT_CYAN);
+  drawOpenEyes();
 }
 
 void loop() {
-  unsigned long now = millis();
+  delay(2800);
 
-  // حرکت نرم چشم‌ها
-  int gazeX = (int)(6.0 * sin(now / 850.0));
-  int gazeY = (int)(3.0 * sin(now / 1200.0));
-
-  // پلک‌زدن دوره‌ای
-  unsigned long blink = now % 4800UL;
-  int eyeHeight = 24;
-
-  if (blink < 120) {
-    eyeHeight = 24 - (int)(21 * blink / 120);
-  }
-  else if (blink < 240) {
-    eyeHeight = 3 + (int)(21 * (blink - 120) / 120);
+  // بستن تدریجی چشم‌ها
+  for (int h = 54; h >= 2; h -= 6) {
+    drawBlink(h);
+    delay(25);
   }
 
-  drawFace(gazeX, gazeY, eyeHeight);
+  delay(100);
 
-  delay(35);
+  // باز شدن تدریجی چشم‌ها
+  for (int h = 2; h <= 54; h += 6) {
+    drawBlink(h);
+    delay(25);
+  }
+
+  drawOpenEyes();
 }
