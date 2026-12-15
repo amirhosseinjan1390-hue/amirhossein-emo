@@ -10,6 +10,9 @@ const int leftX = 78;
 const int rightX = 162;
 const int eyeR = 27;
 
+unsigned long lastBlink = 0;
+const unsigned long blinkInterval = 2800;
+
 void drawOpenEyes() {
   tft.fillCircle(leftX, eyeY, eyeR, TFT_CYAN);
   tft.fillCircle(rightX, eyeY, eyeR, TFT_CYAN);
@@ -25,43 +28,67 @@ void drawBlink(int h) {
   }
 }
 
-void blinkEyes(int count) {
-  for (int i = 0; i < count; i++) {
-    drawBlink(8);
-    delay(100);
-    drawOpenEyes();
-    delay(100);
+void normalBlink() {
+  for (int h = 54; h >= 2; h -= 6) {
+    drawBlink(h);
+    delay(25);
   }
+
+  delay(100);
+
+  for (int h = 2; h <= 54; h += 6) {
+    drawBlink(h);
+    delay(25);
+  }
+
+  drawOpenEyes();
 }
 
-void reaction(int number) {
-  switch (number) {
-    case 0:
-      blinkEyes(4);
+void reaction(int n) {
+  switch (n) {
+    case 0: // غلغلک
+      for (int i = 0; i < 5; i++) {
+        drawBlink(12);
+        delay(90);
+        drawOpenEyes();
+        delay(90);
+      }
       break;
 
-    case 1:
-      blinkEyes(2);
+    case 1: // چشمک سریع
+      for (int i = 0; i < 3; i++) {
+        drawBlink(5);
+        delay(100);
+        drawOpenEyes();
+        delay(100);
+      }
       break;
 
-    case 2:
+    case 2: // تعجب
       tft.fillScreen(TFT_BLACK);
       tft.fillCircle(leftX, eyeY, 32, TFT_CYAN);
       tft.fillCircle(rightX, eyeY, 32, TFT_CYAN);
       delay(700);
       break;
 
-    case 3:
-      blinkEyes(3);
+    case 3: // شادی
+      for (int i = 0; i < 3; i++) {
+        tft.fillCircle(leftX, eyeY, 22, TFT_CYAN);
+        tft.fillCircle(rightX, eyeY, 22, TFT_CYAN);
+        delay(150);
+        drawOpenEyes();
+        delay(150);
+      }
       break;
 
-    case 4:
-      for (int i = 0; i < 3; i++) {
-        tft.fillCircle(leftX, eyeY, 20, TFT_CYAN);
-        tft.fillCircle(rightX, eyeY, 20, TFT_CYAN);
-        delay(180);
-        drawOpenEyes();
-        delay(180);
+    case 4: // واکنش ویژه
+      for (int h = 54; h >= 8; h -= 8) {
+        drawBlink(h);
+        delay(35);
+      }
+      for (int h = 8; h <= 54; h += 8) {
+        drawBlink(h);
+        delay(35);
       }
       break;
   }
@@ -69,6 +96,7 @@ void reaction(int number) {
   tft.fillScreen(TFT_BLACK);
   tft.drawRoundRect(6, 6, 228, 228, 18, TFT_CYAN);
   drawOpenEyes();
+  lastBlink = millis();
 }
 
 void setup() {
@@ -81,6 +109,7 @@ void setup() {
   tft.fillScreen(TFT_BLACK);
   tft.drawRoundRect(6, 6, 228, 228, 18, TFT_CYAN);
   drawOpenEyes();
+  lastBlink = millis();
 }
 
 void loop() {
@@ -89,10 +118,13 @@ void loop() {
       reaction(i);
 
       while (digitalRead(touchPins[i]) == HIGH) {
-        delay(20);
+        delay(10);
       }
     }
   }
 
-  delay(20);
+  if (millis() - lastBlink >= blinkInterval) {
+    normalBlink();
+    lastBlink = millis();
+  }
 }
