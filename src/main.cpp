@@ -3,6 +3,8 @@
 
 TFT_eSPI tft = TFT_eSPI();
 
+const int touchPins[5] = {32, 33, 13, 14, 16};
+
 const int eyeY = 100;
 const int leftX = 78;
 const int rightX = 162;
@@ -14,7 +16,6 @@ void drawOpenEyes() {
 }
 
 void drawBlink(int h) {
-  // فقط محدوده چشم‌ها پاک می‌شود
   tft.fillRect(48, 70, 60, 60, TFT_BLACK);
   tft.fillRect(132, 70, 60, 60, TFT_BLACK);
 
@@ -24,31 +25,74 @@ void drawBlink(int h) {
   }
 }
 
+void blinkEyes(int count) {
+  for (int i = 0; i < count; i++) {
+    drawBlink(8);
+    delay(100);
+    drawOpenEyes();
+    delay(100);
+  }
+}
+
+void reaction(int number) {
+  switch (number) {
+    case 0:
+      blinkEyes(4);
+      break;
+
+    case 1:
+      blinkEyes(2);
+      break;
+
+    case 2:
+      tft.fillScreen(TFT_BLACK);
+      tft.fillCircle(leftX, eyeY, 32, TFT_CYAN);
+      tft.fillCircle(rightX, eyeY, 32, TFT_CYAN);
+      delay(700);
+      break;
+
+    case 3:
+      blinkEyes(3);
+      break;
+
+    case 4:
+      for (int i = 0; i < 3; i++) {
+        tft.fillCircle(leftX, eyeY, 20, TFT_CYAN);
+        tft.fillCircle(rightX, eyeY, 20, TFT_CYAN);
+        delay(180);
+        drawOpenEyes();
+        delay(180);
+      }
+      break;
+  }
+
+  tft.fillScreen(TFT_BLACK);
+  tft.drawRoundRect(6, 6, 228, 228, 18, TFT_CYAN);
+  drawOpenEyes();
+}
+
 void setup() {
+  for (int i = 0; i < 5; i++) {
+    pinMode(touchPins[i], INPUT);
+  }
+
   tft.init();
   tft.setRotation(0);
   tft.fillScreen(TFT_BLACK);
-
   tft.drawRoundRect(6, 6, 228, 228, 18, TFT_CYAN);
   drawOpenEyes();
 }
 
 void loop() {
-  delay(2800);
+  for (int i = 0; i < 5; i++) {
+    if (digitalRead(touchPins[i]) == HIGH) {
+      reaction(i);
 
-  // بستن تدریجی چشم‌ها
-  for (int h = 54; h >= 2; h -= 6) {
-    drawBlink(h);
-    delay(25);
+      while (digitalRead(touchPins[i]) == HIGH) {
+        delay(20);
+      }
+    }
   }
 
-  delay(100);
-
-  // باز شدن تدریجی چشم‌ها
-  for (int h = 2; h <= 54; h += 6) {
-    drawBlink(h);
-    delay(25);
-  }
-
-  drawOpenEyes();
+  delay(20);
 }
